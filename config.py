@@ -21,4 +21,5 @@ ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
 CHANNELS = [
     {"chat_id": "@Turtkul24news", "title": "1-kanal", "url": "https://t.me/Turtkul24news"},
     {"chat_id": "@Kar24Uz", "title": "2-kanal", "url": "https://t.me/kar24uz"},
+    {"chat_id": "@@turtkulhokim_uz", "title": "3-kanal", "url": "http://t.me/turtkulhokim_uz"}
 ]
