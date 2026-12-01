@@ -27,7 +27,7 @@ VOTE_QUESTION = "«Jayhun e’tirofi – 2026»: Yilning eng yaxshi hokim o‘ri
 CHOOSE_TEXT = "👇 Nomzodni tanlang:"
 
 # file_id коллажа: отправьте картинку боту (как фото), он вернёт file_id
-COLLAGE_FILE_ID = "AgACAgIAAxkBAAICMWsPLEUz9bHnORfZQz45cEg6B1EIAAIuMWsbHTF5SM1G5nvmV8ONAQADAgADeQADPQQ"
+COLLAGE_FILE_ID = "AgACAgIAAxkBAAICPmsPMptQExs5fcTdKCLUP_dmTSycAAI6MWsbHTF5SJdtkPP3o_7YAQADAgADeQADPQQ"
 COLLAGE_CAPTION = VOTE_QUESTION + "\n\n" + "\n".join(
     f"{i}. {name}" for i, (_, name, _) in enumerate(CANDIDATES, start=1)
 )
