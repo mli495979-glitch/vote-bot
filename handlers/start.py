@@ -7,6 +7,7 @@ from aiogram.types import ReplyKeyboardRemove
 import database as db
 from config import CHANNELS
 from keyboards.reply_inline import get_contact_keyboard, get_subscription_keyboard
+from utils import get_results_text
 
 router = Router()
 router.message.filter(F.chat.type == "private")
@@ -19,7 +20,8 @@ async def cmd_start(message: types.Message):
     user_id = message.from_user.id
 
     if await db.has_voted(user_id):
-        await message.answer("Siz allaqachon ovoz bergansiz. Rahmat!")
+        results = await get_results_text()
+        await message.answer(f"Siz allaqachon ovoz bergansiz. Rahmat!\n\n{results}")
         return
     if await db.is_registered(user_id):
         await message.answer(

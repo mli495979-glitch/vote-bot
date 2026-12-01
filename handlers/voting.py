@@ -3,6 +3,7 @@ from aiogram import Router, F, types
 import database as db
 from config import CANDIDATE_NAMES
 from handlers.subscription import is_subscribed
+from utils import get_results_text
 
 router = Router()
 
@@ -24,7 +25,10 @@ async def process_vote(callback: types.CallbackQuery):
         return
 
     if await db.add_vote(user_id, cand_id):
-        await callback.message.edit_text(f"🎉 Rahmat! Ovozingiz «{name}» uchun hisobga olindi.")
+        results = await get_results_text()
+        await callback.message.edit_text(
+            f"🎉 Rahmat! Ovozingiz «{name}» uchun hisobga olindi.\n\n{results}"
+        )
         await callback.answer()
     else:
         await callback.answer("Siz allaqachon ovoz bergansiz.", show_alert=True)
