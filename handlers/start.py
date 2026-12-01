@@ -1,3 +1,5 @@
+import re
+
 from aiogram import Router, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import ReplyKeyboardRemove
@@ -8,6 +10,8 @@ from keyboards.reply_inline import get_contact_keyboard, get_subscription_keyboa
 
 router = Router()
 router.message.filter(F.chat.type == "private")
+
+UZ_PHONE_RE = re.compile(r"^\+998\d{9}$")
 
 
 @router.message(CommandStart())
@@ -42,9 +46,16 @@ async def contact_handler(message: types.Message):
         )
         return
 
-    phone = contact.phone_number
-    if not phone.startswith("+"):
-        phone = "+" + phone
+    # Оставляем только цифры и добавляем "+"
+    phone = "+" + re.sub(r"\D", "", contact.phone_number)
+
+    # Только номера Узбекистана: +998 и ещё 9 цифр
+    if not UZ_PHONE_RE.match(phone):
+        await message.answer(
+            "Faqat O'zbekiston raqamlari (+998) qabul qilinadi.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        return
 
     if not await db.add_user(message.from_user.id, phone):
         await message.answer(
