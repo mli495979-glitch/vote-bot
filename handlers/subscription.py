@@ -2,9 +2,10 @@ import logging
 from aiogram import Bot, Router, F, types
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.enums import ChatMemberStatus
+from aiogram.types import FSInputFile, InputMediaPhoto
 
 import database as db
-from config import CHANNELS
+from config import CHANNELS, CANDIDATES, VOTE_QUESTION
 from keyboards.reply_inline import get_voting_keyboard
 
 router = Router()
@@ -40,11 +41,16 @@ async def check_subscription_handler(callback: types.CallbackQuery):
         await callback.answer("❌ Siz barcha kanallarga obuna bo'lmagansiz!", show_alert=True)
         return
 
+# убираем кнопку «Проверить», чтобы альбом не отправлялся повторно
     try:
-        await callback.message.edit_text(
-            "✅ Obuna tasdiqlandi!\n\nVariantingizni tanlang:",
-            reply_markup=get_voting_keyboard(),
-        )
+        await callback.message.edit_text("✅ Obuna tasdiqlandi!")
     except TelegramBadRequest:
-        pass  # message not modified
+        pass
     await callback.answer()
+
+    media = [
+        InputMediaPhoto(media=FSInputFile(path), caption=name)
+        for _, name, path in CANDIDATES
+    ]
+    await callback.message.answer_media_group(media)
+    await callback.message.answer(VOTE_QUESTION, reply_markup=get_voting_keyboard())

@@ -1,16 +1,21 @@
 from aiogram import Router, F, types
 
 import database as db
+from config import CANDIDATE_NAMES
 from handlers.subscription import is_subscribed
 
 router = Router()
 
 
-@router.callback_query(F.data.in_({"vote_yes", "vote_no"}))
+@router.callback_query(F.data.startswith("vote:"))
 async def process_vote(callback: types.CallbackQuery):
     user_id = callback.from_user.id
-    choice = callback.data.removeprefix("vote_")  # "yes" / "no"
+    cand_id = callback.data.split(":", 1)[1]
 
+    name = CANDIDATE_NAMES.get(cand_id)
+    if name is None:
+        await callback.answer("Noma'lum nomzod.", show_alert=True)
+        return
     if not await db.is_registered(user_id):
         await callback.answer("Avval tasdiqlashdan o'ting: /start", show_alert=True)
         return
@@ -18,8 +23,8 @@ async def process_vote(callback: types.CallbackQuery):
         await callback.answer("Siz kanaldan chiqib ketgansiz. Qaytadan obuna bo'ling.", show_alert=True)
         return
 
-    if await db.add_vote(user_id, choice):
-        await callback.message.edit_text("🎉 Rahmat! Ovozingiz hisobga olindi.")
+    if await db.add_vote(user_id, cand_id):
+        await callback.message.edit_text(f"🎉 Rahmat! Ovozingiz «{name}» uchun hisobga olindi.")
         await callback.answer()
     else:
         await callback.answer("Siz allaqachon ovoz bergansiz.", show_alert=True)

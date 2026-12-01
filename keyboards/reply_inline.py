@@ -2,6 +2,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup, KeyboardButton,
     InlineKeyboardMarkup, InlineKeyboardButton,
 )
+from config import CANDIDATES
 
 
 def get_contact_keyboard() -> ReplyKeyboardMarkup:
@@ -22,7 +23,8 @@ def get_subscription_keyboard(channels: list[dict]) -> InlineKeyboardMarkup:
 
 
 def get_voting_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="👍 Ha", callback_data="vote_yes"),
-        InlineKeyboardButton(text="👎 Yo'q", callback_data="vote_no"),
-    ]])
+    buttons = [
+        [InlineKeyboardButton(text=name, callback_data=f"vote:{cand_id}")]
+        for cand_id, name, _ in CANDIDATES
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
