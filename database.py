@@ -57,14 +57,15 @@ async def add_vote(user_id: int, choice: str) -> bool:
         return result == "INSERT 0 1"
 
 
+async def get_vote_counts() -> dict[str, int]:
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("SELECT choice, COUNT(*) AS n FROM votes GROUP BY choice")
+    return {r["choice"]: r["n"] for r in rows}
+
+
 async def get_stats() -> dict:
     async with pool.acquire() as conn:
         registered = await conn.fetchval("SELECT COUNT(*) FROM users")
         rows = await conn.fetch("SELECT choice, COUNT(*) AS n FROM votes GROUP BY choice")
     results = {r["choice"]: r["n"] for r in rows}
     return {"registered": registered, "voted": sum(results.values()), "results": results}
-
-async def get_vote_counts() -> dict[str, int]:
-    async with pool.acquire() as conn:
-        rows = await conn.fetch("SELECT choice, COUNT(*) AS n FROM votes GROUP BY choice")
-    return {r["choice"]: r["n"] for r in rows}

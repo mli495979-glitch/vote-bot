@@ -26,3 +26,9 @@ async def stats_handler(message: types.Message):
         f"🗳 Ovoz berganlar: {total}\n\n"
         + "\n".join(lines)
     )
+
+
+# ВРЕМЕННО: отправьте боту фото, он вернёт file_id. После использования удалите.
+@router.message(F.photo)
+async def photo_file_id(message: types.Message):
+    await message.answer(f"<code>{message.photo[-1].file_id}</code>", parse_mode="HTML")

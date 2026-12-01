@@ -11,19 +11,26 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not set.")
 
-# (id, имя, путь к фото). id хранится в базе, не меняйте его во время голосования
+# (id, имя, путь к фото). id хранится в базе, не меняйте его во время голосования.
+# Третье поле больше не используется (бот отправляет коллаж по COLLAGE_FILE_ID).
 CANDIDATES = [
-    ("cand_1", "Masharipov Mansur Ismailovich", "photos/cand_1.jpg"),
-    ("cand_2", "Sultanov Anvar Abdullayevich", "photos/cand_2.jpg"),
-    ("cand_3", "Yangibaev Bobur Xadjibaevich", "photos/cand_3.jpg"),
-    ("cand_4", "Jumabaeva Inobat Kurbanbaevna", "photos/cand_4.jpg"),
-    ("cand_5", "Ismailov Zaxriddin Nuriddinovich", "photos/cand_5.jpg"),
-    ("cand_6", "Ganiyev Arslon Rustamovich", "photos/cand_6.jpg"),
+    ("cand_1", "Masharipov Mansur Ismailovich", ""),
+    ("cand_2", "Sultanov Anvar Abdullayevich", ""),
+    ("cand_3", "Yangibaev Bobur Xadjibaevich", ""),
+    ("cand_4", "Jumabaeva Inobat Kurbanbaevna", ""),
+    ("cand_5", "Ismailov Zaxriddin Nuriddinovich", ""),
+    ("cand_6", "Ganiyev Arslon Rustamovich", ""),
 ]
 CANDIDATE_NAMES = {cid: name for cid, name, _ in CANDIDATES}
 
 VOTE_QUESTION = "«Jayhun e’tirofi – 2026»: Yilning eng yaxshi hokim o‘rinbosari kim?"
 CHOOSE_TEXT = "👇 Nomzodni tanlang:"
+
+# file_id коллажа: отправьте картинку боту (как фото), он вернёт file_id
+COLLAGE_FILE_ID = "collage.jpg"
+COLLAGE_CAPTION = VOTE_QUESTION + "\n\n" + "\n".join(
+    f"{i}. {name}" for i, (_, name, _) in enumerate(CANDIDATES, start=1)
+)
 
 PHONE_HASH_SECRET = os.getenv("PHONE_HASH_SECRET")
 if not PHONE_HASH_SECRET:
