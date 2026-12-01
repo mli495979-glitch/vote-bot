@@ -6,7 +6,7 @@ pool: asyncpg.Pool | None = None
 
 async def init_db() -> None:
     global pool
-    pool = await asyncpg.create_pool(DATABASE_URL)
+    pool = await asyncpg.create_pool(DATABASE_URL, min_size=2, max_size=10)
     async with pool.acquire() as conn:
         await conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
@@ -63,3 +63,8 @@ async def get_stats() -> dict:
         rows = await conn.fetch("SELECT choice, COUNT(*) AS n FROM votes GROUP BY choice")
     results = {r["choice"]: r["n"] for r in rows}
     return {"registered": registered, "voted": sum(results.values()), "results": results}
+
+async def get_vote_counts() -> dict[str, int]:
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("SELECT choice, COUNT(*) AS n FROM votes GROUP BY choice")
+    return {r["choice"]: r["n"] for r in rows}

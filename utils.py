@@ -1,13 +1,12 @@
-from config import CANDIDATES
 import database as db
+from config import CANDIDATES
 
 
 async def get_results_text() -> str:
-    s = await db.get_stats()
-    ranked = sorted(CANDIDATES, key=lambda c: s["results"].get(c[0], 0), reverse=True)
-
+    counts = await db.get_vote_counts()
+    ranked = sorted(CANDIDATES, key=lambda c: counts.get(c[0], 0), reverse=True)
     lines = [
-        f"{i}. {name} — {s['results'].get(cand_id, 0)}"
-        for i, (cand_id, name, _) in enumerate(ranked, start=1)
+        f"{i}. {name} — {counts.get(cid, 0)}"
+        for i, (cid, name, _) in enumerate(ranked, start=1)
     ]
-    return "📊 Ovozlar soni:\n\n" + "\n".join(lines)
+    return "📊 Hozirgi natijalar:\n\n" + "\n".join(lines)
