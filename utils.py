@@ -10,4 +10,4 @@ async def get_results_text() -> str:
         f"{i}. {name} — {s['results'].get(cand_id, 0)}"
         for i, (cand_id, name, _) in enumerate(ranked, start=1)
     ]
-    return "📊 Hozirgi natijalar:\n\n" + "\n".join(lines)
+    return "📊 Ovozlar soni:\n\n" + "\n".join(lines)
