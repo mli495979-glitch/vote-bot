@@ -4,8 +4,8 @@ import logging
 from aiogram import Bot, Dispatcher
 
 from config import BOT_TOKEN
-from database import init_db, close_db
-from handlers import start, subscription, voting, admin
+from database import init_db
+from handlers import admin, start, subscription, voting
 
 
 async def main():
@@ -19,15 +19,8 @@ async def main():
     dp.include_router(subscription.router)
     dp.include_router(voting.router)
 
-    try:
-        await dp.start_polling(bot)
-    finally:
-        await bot.session.close()
-        await close_db()
+    await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        print("Bot Stopped")
+    asyncio.run(main())

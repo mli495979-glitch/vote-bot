@@ -17,7 +17,7 @@ async def is_subscribed(bot: Bot, user_id: int) -> bool:
         try:
             member = await bot.get_chat_member(ch["chat_id"], user_id)
         except (TelegramBadRequest, TelegramForbiddenError):
-            # bot is not admin in the channel, or chat_id is wrong
+            # бот не админ в канале или неверный chat_id
             log.exception("Could not check subscription for %s", ch["chat_id"])
             return False
         if member.status in (ChatMemberStatus.LEFT, ChatMemberStatus.KICKED):
@@ -41,7 +41,7 @@ async def check_subscription_handler(callback: types.CallbackQuery):
         await callback.answer("❌ Siz barcha kanallarga obuna bo'lmagansiz!", show_alert=True)
         return
 
-# убираем кнопку «Проверить», чтобы альбом не отправлялся повторно
+    # Убираем кнопку «Проверить», чтобы альбом не отправлялся повторно
     try:
         await callback.message.edit_text("✅ Obuna tasdiqlandi!")
     except TelegramBadRequest:
