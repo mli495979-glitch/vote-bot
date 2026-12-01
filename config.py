@@ -23,6 +23,7 @@ CANDIDATES = [
 CANDIDATE_NAMES = {cid: name for cid, name, _ in CANDIDATES}
 
 VOTE_QUESTION = "«Jayhun e’tirofi – 2026»: Yilning eng yaxshi hokim o‘rinbosari kim?"
+CHOOSE_TEXT = "👇 Nomzodni tanlang:"
 
 PHONE_HASH_SECRET = os.getenv("PHONE_HASH_SECRET")
 if not PHONE_HASH_SECRET:

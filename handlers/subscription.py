@@ -5,7 +5,7 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import FSInputFile, InputMediaPhoto
 
 import database as db
-from config import CHANNELS, CANDIDATES, VOTE_QUESTION
+from config import CHANNELS, CANDIDATES, VOTE_QUESTION, CHOOSE_TEXT
 from keyboards.reply_inline import get_voting_keyboard
 
 router = Router()
@@ -49,8 +49,11 @@ async def check_subscription_handler(callback: types.CallbackQuery):
     await callback.answer()
 
     media = [
-        InputMediaPhoto(media=FSInputFile(path), caption=name)
-        for _, name, path in CANDIDATES
+        InputMediaPhoto(
+            media=FSInputFile(path),
+            caption=VOTE_QUESTION if i == 0 else None,
+        )
+        for i, (_, _, path) in enumerate(CANDIDATES)
     ]
     await callback.message.answer_media_group(media)
-    await callback.message.answer(VOTE_QUESTION, reply_markup=get_voting_keyboard())
+    await callback.message.answer(CHOOSE_TEXT, reply_markup=get_voting_keyboard())
