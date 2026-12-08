@@ -2,7 +2,7 @@ from aiogram import Router, F, types
 from aiogram.filters import Command
 
 import database as db
-from config import ADMIN_IDS, CANDIDATES
+from config import ADMIN_IDS, POLLS
 
 router = Router()
 router.message.filter(F.chat.type == "private", F.from_user.id.in_(ADMIN_IDS))
@@ -11,21 +11,30 @@ router.message.filter(F.chat.type == "private", F.from_user.id.in_(ADMIN_IDS))
 @router.message(Command("stats"))
 async def stats_handler(message: types.Message):
     s = await db.get_stats()
-    total = s["voted"]
 
-    ranked = sorted(CANDIDATES, key=lambda c: s["results"].get(c[0], 0), reverse=True)
-    lines = []
-    for cand_id, name, _ in ranked:
-        n = s["results"].get(cand_id, 0)
-        pct = round(n / total * 100, 1) if total else 0
-        lines.append(f"• {name}: {n} ({pct}%)")
+    parts = [
+        "📊 Ovoz berish statistikasi\n",
+        f"👤 Ro'yxatdan o'tganlar: {s['registered']}",
+        f"🗳 Kamida bitta ovoz berganlar: {s['voters']}",
+    ]
 
-    await message.answer(
-        "📊 Ovoz berish statistikasi\n\n"
-        f"👤 Ro'yxatdan o'tganlar: {s['registered']}\n"
-        f"🗳 Ovoz berganlar: {total}\n\n"
-        + "\n".join(lines)
-    )
+    for poll_id, poll in POLLS.items():
+        counts = s["polls"].get(poll_id, {})
+        total = sum(counts.get(cid, 0) for cid, _ in poll["candidates"])
+        if not poll["enabled"] and total == 0:
+            continue  # выключенное голосование без голосов не показываем
+
+        ranked = sorted(poll["candidates"], key=lambda c: counts.get(c[0], 0), reverse=True)
+        lines = []
+        for cand_id, name in ranked:
+            n = counts.get(cand_id, 0)
+            pct = round(n / total * 100, 1) if total else 0
+            lines.append(f"• {name}: {n} ({pct}%)")
+
+        status = "" if poll["enabled"] else " (o'chirilgan)"
+        parts.append(f"\n{poll['button']}{status}\nJami: {total}\n" + "\n".join(lines))
+
+    await message.answer("\n".join(parts))
 
 
 # ВРЕМЕННО: отправьте боту фото, он вернёт file_id. После использования удалите.

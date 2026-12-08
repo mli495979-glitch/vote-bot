@@ -6,8 +6,9 @@ from aiogram.types import ReplyKeyboardRemove
 
 import database as db
 from config import CHANNELS
+from handlers.polls import show_menu_or_poll
 from keyboards.reply_inline import get_contact_keyboard, get_subscription_keyboard
-from utils import get_results_text
+from utils import is_subscribed
 
 router = Router()
 router.message.filter(F.chat.type == "private")
@@ -19,15 +20,15 @@ UZ_PHONE_RE = re.compile(r"^\+998\d{9}$")
 async def cmd_start(message: types.Message):
     user_id = message.from_user.id
 
-    if await db.has_voted(user_id):
-        results = await get_results_text()
-        await message.answer(f"Siz allaqachon ovoz bergansiz. Rahmat!\n\n{results}")
-        return
     if await db.is_registered(user_id):
-        await message.answer(
-            "Kanallarga obuna bo'ling va «Obunani tekshirish» tugmasini bosing:",
-            reply_markup=get_subscription_keyboard(CHANNELS),
-        )
+        # Номер уже подтверждён: если подписан — сразу к выбору голосования
+        if await is_subscribed(message.bot, user_id):
+            await show_menu_or_poll(message.bot, user_id)
+        else:
+            await message.answer(
+                "Kanallarga obuna bo'ling va «Obunani tekshirish» tugmasini bosing:",
+                reply_markup=get_subscription_keyboard(CHANNELS),
+            )
         return
 
     await message.answer(
