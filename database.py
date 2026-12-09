@@ -117,3 +117,11 @@ async def get_stats() -> dict:
     for r in rows:
         polls.setdefault(r["poll_id"], {})[r["choice"]] = r["n"]
     return {"registered": registered, "voters": voters, "polls": polls}
+
+
+async def reset_user(user_id: int) -> None:
+    """ТОЛЬКО ДЛЯ ТЕСТА: удаляет пользователя и его голоса."""
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            await conn.execute("DELETE FROM votes WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM users WHERE user_id = $1", user_id)

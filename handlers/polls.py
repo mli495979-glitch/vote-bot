@@ -12,6 +12,7 @@ import database as db
 from config import (
     ACTIVE_POLLS, POLLS, CHOOSE_POLL_TEXT, CHOOSE_CANDIDATE_TEXT, POLL_CHOSEN_TEXT,
 )
+from handlers.captcha import PASSED, send_captcha, check_answer
 from keyboards.reply_inline import get_polls_keyboard, get_voting_keyboard, get_results_keyboard
 from utils import is_subscribed, get_results_text, safe_answer, safe_edit
 
@@ -39,6 +40,11 @@ async def open_poll(bot: Bot, user_id: int, poll_id: str) -> None:
         )
         return
 
+    # Капча — до показа кандидатов
+    if (user_id, poll_id) not in PASSED:
+        await send_captcha(bot, user_id, poll_id)
+        return
+
     keyboard = get_voting_keyboard(poll_id)
 
     if poll["collage_file_id"]:
@@ -57,11 +63,8 @@ async def open_poll(bot: Bot, user_id: int, poll_id: str) -> None:
 
 
 async def show_menu_or_poll(bot: Bot, user_id: int) -> None:
-    """Если включено одно голосование — сразу открываем его, иначе показываем меню."""
-    if len(ACTIVE_POLLS) == 1:
-        await open_poll(bot, user_id, next(iter(ACTIVE_POLLS)))
-    else:
-        await show_menu(bot, user_id)
+    """После подписки всегда показываем выбор голосования."""
+    await show_menu(bot, user_id)
 
 
 # ───────────────────────── Проверка доступа ─────────────────────────
@@ -117,3 +120,37 @@ async def refresh_results(callback: types.CallbackQuery):
     # если цифры не изменились, Telegram откажет в редактировании — это нормально
     await safe_edit(callback, results, get_results_keyboard(poll_id))
     await safe_answer(callback)
+
+
+@router.callback_query(F.data.startswith("cap:"))
+async def captcha_answer(callback: types.CallbackQuery):
+    try:
+        _, poll_id, value = callback.data.split(":")
+        value = int(value)
+    except ValueError:
+        await safe_answer(callback)
+        return
+
+    user_id = callback.from_user.id
+    if poll_id not in ACTIVE_POLLS:
+        await safe_answer(callback, "Bu ovoz berish topilmadi yoki yopilgan.", show_alert=True)
+        return
+    if not await _access_ok(callback):
+        return
+
+    result = check_answer(user_id, poll_id, value)
+    if result is True:
+        await safe_answer(callback)
+        await safe_edit(callback, "✅ To'g'ri!")
+        await open_poll(callback.bot, user_id, poll_id)   # теперь покажет кандидатов
+        return
+
+    if result is False:
+        await safe_answer(callback, "❌ Noto'g'ri. Yangi misol yuborildi.", show_alert=True)
+    else:
+        await safe_answer(callback)
+    try:
+        await callback.message.delete()
+    except TelegramBadRequest:
+        pass
+    await send_captcha(callback.bot, user_id, poll_id)

@@ -1,8 +1,11 @@
+import os
+
 from aiogram import Router, F, types
 from aiogram.filters import Command
 
 import database as db
 from config import ADMIN_IDS, POLLS
+from handlers.captcha import PASSED
 from utils import VOTING_STATE
 
 router = Router()
@@ -49,6 +52,17 @@ async def pause_handler(message: types.Message):
 async def resume_handler(message: types.Message):
     VOTING_STATE["paused"] = False
     await message.answer("▶️ Ovoz berish davom etmoqda.")
+
+
+@router.message(Command("reset"))
+async def reset_handler(message: types.Message):
+    # Работает только если в .env стоит ALLOW_RESET=1 (на боевом боте НЕ ставьте!)
+    if os.getenv("ALLOW_RESET") != "1":
+        return
+    uid = message.from_user.id
+    await db.reset_user(uid)
+    PASSED.difference_update({k for k in PASSED if k[0] == uid})
+    await message.answer("🧹 Siz o'chirildingiz. /start bosing.")
 
 
 # ВРЕМЕННО: отправьте боту фото, он вернёт file_id. После использования удалите.
