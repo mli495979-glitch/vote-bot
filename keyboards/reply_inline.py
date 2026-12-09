@@ -1,3 +1,5 @@
+import random
+
 from aiogram.types import (
     ReplyKeyboardMarkup, KeyboardButton,
     InlineKeyboardMarkup, InlineKeyboardButton,
@@ -36,9 +38,11 @@ def get_polls_keyboard(voted: set[str]) -> InlineKeyboardMarkup:
 
 
 def get_voting_keyboard(poll_id: str) -> InlineKeyboardMarkup:
+    cands = list(POLLS[poll_id]["candidates"])
+    random.shuffle(cands)  # у каждого пользователя свой порядок кнопок
     rows = [
         [InlineKeyboardButton(text=name, callback_data=f"vote:{poll_id}:{cand_id}")]
-        for cand_id, name in POLLS[poll_id]["candidates"]
+        for cand_id, name in cands
     ]
     return InlineKeyboardMarkup(inline_keyboard=rows)
 

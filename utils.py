@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 
 from aiogram import Bot, types
 from aiogram.enums import ChatMemberStatus
@@ -9,6 +10,9 @@ import database as db
 from config import CHANNELS, POLLS
 
 log = logging.getLogger(__name__)
+
+# Аварийная пауза: VOTING_PAUSED=1 в Railway Variables, либо команды /pause и /resume
+VOTING_STATE = {"paused": os.getenv("VOTING_PAUSED") == "1"}
 
 
 # ───────────────────────── Проверка подписки ─────────────────────────

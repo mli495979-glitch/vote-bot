@@ -3,6 +3,7 @@ from aiogram.filters import Command
 
 import database as db
 from config import ADMIN_IDS, POLLS
+from utils import VOTING_STATE
 
 router = Router()
 router.message.filter(F.chat.type == "private", F.from_user.id.in_(ADMIN_IDS))
@@ -16,6 +17,7 @@ async def stats_handler(message: types.Message):
         "📊 Ovoz berish statistikasi\n",
         f"👤 Ro'yxatdan o'tganlar: {s['registered']}",
         f"🗳 Kamida bitta ovoz berganlar: {s['voters']}",
+        f"⏸ Pauza: {'ha' if VOTING_STATE['paused'] else 'yoq'}",
     ]
 
     for poll_id, poll in POLLS.items():
@@ -35,6 +37,18 @@ async def stats_handler(message: types.Message):
         parts.append(f"\n{poll['button']}{status}\nJami: {total}\n" + "\n".join(lines))
 
     await message.answer("\n".join(parts))
+
+
+@router.message(Command("pause"))
+async def pause_handler(message: types.Message):
+    VOTING_STATE["paused"] = True
+    await message.answer("⏸ Ovoz berish to'xtatildi.")
+
+
+@router.message(Command("resume"))
+async def resume_handler(message: types.Message):
+    VOTING_STATE["paused"] = False
+    await message.answer("▶️ Ovoz berish davom etmoqda.")
 
 
 # ВРЕМЕННО: отправьте боту фото, он вернёт file_id. После использования удалите.
